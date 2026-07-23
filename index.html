@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PrinterIITB — Smart Cloud Printing</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --ink:#0a0a0a;
+    --paper:#ffffff;
+    --hair:#d9d9d9;
+    --soft:#6e6e6e;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0; padding:0;
+    background:#efefef;
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------------- layout shell ---------------- */
+  .page-wrap{
+    display:flex;
+    justify-content:center;
+    padding: 40px 0 70px;
+  }
+
+  .poster{
+    width: 800px;
+    max-width: 94vw;
+    background: var(--paper);
+    position:relative;
+  }
+
+  /* ---------------- header ---------------- */
+  .header{
+    padding: 56px 56px 40px;
+  }
+  .wordmark{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    color:var(--soft);
+    margin-bottom: 34px;
+  }
+  .wordmark .dot{
+    width:6px; height:6px;
+    border-radius:50%;
+    background:var(--ink);
+    display:inline-block;
+  }
+
+  h1{
+    font-size: 56px;
+    line-height: 1.02;
+    letter-spacing: -1.6px;
+    font-weight: 700;
+    margin: 0 0 18px;
+  }
+  h1 span{ color: var(--soft); font-weight: 700; }
+
+  .subtitle{
+    font-size: 18px;
+    color: var(--soft);
+    font-weight: 400;
+    margin: 0;
+    letter-spacing: -0.2px;
+  }
+
+  .hair{
+    height:1px;
+    background:var(--hair);
+    margin: 0 56px;
+  }
+
+  /* ---------------- steps ---------------- */
+  .steps{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 40px 56px 6px;
+    gap: 10px;
+  }
+  .step{ text-align:center; }
+  .step-icon{
+    width:56px; height:56px;
+    margin: 0 auto 16px;
+    border-radius:50%;
+    border:1.4px solid var(--ink);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .step-icon svg{ width:24px; height:24px; }
+  .step-index{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:1.5px;
+    color:var(--soft);
+    margin-bottom:6px;
+  }
+  .step-label{
+    font-size:14.5px;
+    font-weight:600;
+    letter-spacing:-0.1px;
+    line-height:1.35;
+  }
+
+  /* ---------------- QR ---------------- */
+  .qr-section{
+    display:flex;
+    justify-content:center;
+    padding: 44px 56px 8px;
+  }
+  .qr-card{
+    text-align:center;
+  }
+  #qrcode{
+    display:inline-block;
+    padding: 14px;
+    border: 1.4px solid var(--ink);
+    border-radius: 18px;
+  }
+  .qr-url{
+    margin-top:16px;
+    font-size:13.5px;
+    font-weight:500;
+    color:var(--soft);
+    letter-spacing:0.2px;
+  }
+
+  /* ---------------- location code ---------------- */
+  .loc-block{
+    margin: 34px 56px 0;
+    border: 1.4px solid var(--ink);
+    border-radius: 18px;
+    text-align:center;
+    padding: 22px 24px 26px;
+  }
+  .loc-label{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    color:var(--soft);
+    margin-bottom:10px;
+  }
+  .loc-code{
+    font-size:52px;
+    font-weight:700;
+    letter-spacing:6px;
+  }
+
+  /* ---------------- footer ---------------- */
+  .footer{
+    margin-top: 40px;
+    padding: 22px 56px 48px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:13.5px;
+  }
+  .footer .contact{ color: var(--ink); font-weight:600; }
+  .footer .contact .lead{ color:var(--soft); font-weight:500; }
+  .footer .brand{
+    font-weight:700;
+    letter-spacing:0.4px;
+    color: var(--soft);
+  }
+
+  /* ---------------- on-screen controls ---------------- */
+  .controls{
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 4px 20px;
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content:center;
+    align-items:center;
+    font-size:13px;
+  }
+  .controls input[type=text]{
+    font-family: -apple-system, Arial, sans-serif;
+    font-size:14px;
+    padding: 9px 12px;
+    border: 1.4px solid #000;
+    border-radius: 8px;
+    min-width: 160px;
+  }
+  .toggle-group{
+    display:flex;
+    border: 1.4px solid #000;
+    border-radius: 8px;
+    overflow:hidden;
+  }
+  .toggle-group button{
+    font-family: -apple-system, Arial, sans-serif;
+    font-size:13px;
+    font-weight:600;
+    padding: 9px 16px;
+    border: none;
+    background: #fff;
+    color:#000;
+    cursor:pointer;
+  }
+  .toggle-group button.active{
+    background:#000;
+    color:#fff;
+  }
+  .controls button.primary{
+    font-family: -apple-system, Arial, sans-serif;
+    font-weight:700;
+    font-size:13px;
+    padding: 9px 18px;
+    background: #000;
+    color: #fff;
+    border: 1.4px solid #000;
+    border-radius: 8px;
+    cursor:pointer;
+  }
+  .controls button.primary:hover{ background:#2b2b2b; }
+
+  @media print{
+    body{ background:#fff; }
+    .controls{ display:none !important; }
+    .page-wrap{ padding:0; }
+    .poster{ width:100%; max-width:100%; }
+    @page{ size:A4; margin:12mm; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="controls">
+    <input id="locInput" type="text" maxlength="10" value="H31" placeholder="LOCATION CODE">
+
+    <div class="toggle-group">
+      <button id="btnPhone" class="active" onclick="setContactType('phone')">Call / WhatsApp</button>
+      <button id="btnEmail" onclick="setContactType('email')">Email</button>
+    </div>
+
+    <input id="contactInput" type="text" value="7378643678" placeholder="Number or email">
+
+    <button class="primary" onclick="regenerate()">Update Poster</button>
+    <button class="primary" onclick="window.print()">Print A4</button>
+  </div>
+
+  <div class="page-wrap">
+    <div class="poster">
+
+      <div class="header">
+        <div class="wordmark"><span class="dot"></span> printeriitb.shop — smart cloud printing</div>
+        <h1>Print anything,<br><span>anywhere on campus.</span></h1>
+        <p class="subtitle">No app. No login. Just scan, upload, and collect.</p>
+      </div>
+
+      <div class="hair"></div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 18v3"/>
+            </svg>
+          </div>
+          <div class="step-index">STEP 1</div>
+          <div class="step-label">Scan the<br>QR code</div>
+        </div>
+        <div class="step">
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4M12 4l-4 4M12 4l4 4"/>
+              <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+            </svg>
+          </div>
+          <div class="step-index">STEP 2</div>
+          <div class="step-label">Upload your<br>document</div>
+        </div>
+        <div class="step">
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9V3h12v6"/>
+              <rect x="4" y="9" width="16" height="8" rx="1.2"/>
+              <path d="M6 17h12v4H6z"/>
+            </svg>
+          </div>
+          <div class="step-index">STEP 3</div>
+          <div class="step-label">Choose options<br>&amp; pay</div>
+        </div>
+        <div class="step">
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <div class="step-index">STEP 4</div>
+          <div class="step-label">Collect your<br>prints here</div>
+        </div>
+      </div>
+
+      <div class="qr-section">
+        <div class="qr-card">
+          <div id="qrcode"></div>
+          <div class="qr-url" id="qrUrlText">https://printeriitb.shop?loc=H31</div>
+        </div>
+      </div>
+
+      <div class="loc-block">
+        <div class="loc-label">Your printer location code</div>
+        <div class="loc-code" id="locCodeDisplay">H31</div>
+      </div>
+
+      <div class="footer">
+        <div class="contact"><span class="lead" id="contactLead">Need help? Call / WhatsApp:</span> <span id="contactValue">7378643678</span></div>
+        <div class="brand">PRINTERIITB.SHOP</div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  let contactType = 'phone';
+
+  function setContactType(type){
+    contactType = type;
+    document.getElementById('btnPhone').classList.toggle('active', type === 'phone');
+    document.getElementById('btnEmail').classList.toggle('active', type === 'email');
+    const input = document.getElementById('contactInput');
+    input.placeholder = type === 'phone' ? 'Phone number' : 'Email address';
+    if (type === 'phone' && !/^[0-9+\-\s]*$/.test(input.value)) input.value = '7378643678';
+    if (type === 'email' && !input.value.includes('@')) input.value = 'printeriitb@gmail.com';
+    regenerate();
+  }
+
+  function renderQR(url){
+    const el = document.getElementById('qrcode');
+    el.innerHTML = '';
+    new QRCode(el, {
+      text: url,
+      width: 200,
+      height: 200,
+      colorDark: "#0a0a0a",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  }
+
+  function regenerate(){
+    const code = (document.getElementById('locInput').value || 'H31').trim().toUpperCase();
+    const contact = (document.getElementById('contactInput').value || '').trim();
+    const url = `https://printeriitb.shop?loc=${code}`;
+
+    document.getElementById('locCodeDisplay').textContent = code;
+    document.getElementById('qrUrlText').textContent = url;
+    document.getElementById('contactLead').textContent =
+      contactType === 'phone' ? 'Need help? Call / WhatsApp:' : 'Need help? Email:';
+    document.getElementById('contactValue').textContent = contact;
+
+    renderQR(url);
+  }
+
+  regenerate();
+</script>
+
+</body>
+</html>
