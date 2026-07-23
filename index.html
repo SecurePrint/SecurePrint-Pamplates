@@ -254,7 +254,7 @@
   </div>
 
   <div class="page-wrap">
-    <div class="poster">
+    <div class="poster" id="poster">
 
       <div class="header">
         <div class="wordmark"><span class="dot"></span> printeriitb.shop — smart cloud printing</div>
@@ -267,7 +267,7 @@
       <div class="steps">
         <div class="step">
           <div class="step-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="7" height="7" rx="1"/>
               <rect x="14" y="3" width="7" height="7" rx="1"/>
               <rect x="3" y="14" width="7" height="7" rx="1"/>
@@ -279,7 +279,7 @@
         </div>
         <div class="step">
           <div class="step-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 16V4M12 4l-4 4M12 4l4 4"/>
               <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
             </svg>
@@ -289,7 +289,7 @@
         </div>
         <div class="step">
           <div class="step-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 9V3h12v6"/>
               <rect x="4" y="9" width="16" height="8" rx="1.2"/>
               <path d="M6 17h12v4H6z"/>
@@ -300,7 +300,7 @@
         </div>
         <div class="step">
           <div class="step-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 13l4 4L19 7"/>
             </svg>
           </div>
@@ -343,20 +343,55 @@
     regenerate();
   }
 
-  function renderQR(url){
-    const el = document.getElementById('qrcode');
-    el.innerHTML = '';
-    new QRCode(el, {
-      text: url,
-      width: 200,
-      height: 200,
-      colorDark: "#0a0a0a",
-      colorLight: "#ffffff",
-      correctLevel: QRCode.CorrectLevel.H
+  function generateQRImageDataURL(text) {
+    return new Promise((resolve) => {
+      const temp = document.createElement('div');
+      new QRCode(temp, {
+        text: text,
+        width: 200,
+        height: 200,
+        colorDark: "#0a0a0a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+      
+      setTimeout(() => {
+        const canvas = temp.querySelector('canvas');
+        if (canvas) {
+          resolve(canvas.toDataURL('image/png'));
+        } else {
+          const img = temp.querySelector('img');
+          resolve(img ? img.src : '');
+        }
+      }, 50);
     });
   }
 
-  function regenerate(){
+  async function renderQR(url){
+    const container = document.getElementById('qrcode');
+    
+    const qrDataUrl = await generateQRImageDataURL(url);
+    if (!qrDataUrl) return;
+
+    const img = new Image();
+    img.width = 200;
+    img.height = 200;
+    img.style.display = 'block';
+    img.style.width = '200px';
+    img.style.height = '200px';
+
+    await new Promise((resolve) => {
+      img.onload = resolve;
+      img.onerror = resolve; 
+      img.src = qrDataUrl;
+      if (img.complete && img.naturalWidth > 0) resolve();
+    });
+
+    container.innerHTML = '';
+    container.appendChild(img);
+  }
+
+  async function regenerate(){
     const code = (document.getElementById('locInput').value || 'H31').trim().toUpperCase();
     const contact = (document.getElementById('contactInput').value || '').trim();
     const url = `https://printeriitb.shop?loc=${code}`;
@@ -367,32 +402,41 @@
       contactType === 'phone' ? 'Need help? Call / WhatsApp:' : 'Need help? Email:';
     document.getElementById('contactValue').textContent = contact;
 
-    renderQR(url);
+    await renderQR(url);
   }
 
   function downloadPDF(){
-    const el = document.querySelector('.poster');
+    const el = document.getElementById('poster');
     const btn = document.getElementById('downloadBtn');
     const code = (document.getElementById('locInput').value || 'H31').trim().toUpperCase();
     const originalLabel = btn.textContent;
     btn.textContent = 'Preparing…';
     btn.disabled = true;
 
-    const opt = {
-      margin: 0,
-      filename: `printeriitb-poster-${code}.pdf`,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff' },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
+    setTimeout(() => {
+      const opt = {
+        margin: 0,
+        filename: `printeriitb-poster-${code}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { 
+          scale: 2.5, 
+          useCORS: true, 
+          allowTaint: true, 
+          backgroundColor: '#ffffff',
+          logging: false,
+          height: el.scrollHeight
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
 
-    html2pdf().set(opt).from(el).save().then(() => {
-      btn.textContent = originalLabel;
-      btn.disabled = false;
-    }).catch(() => {
-      btn.textContent = originalLabel;
-      btn.disabled = false;
-    });
+      html2pdf().set(opt).from(el).save().then(() => {
+        btn.textContent = originalLabel;
+        btn.disabled = false;
+      }).catch(() => {
+        btn.textContent = originalLabel;
+        btn.disabled = false;
+      });
+    }, 150);
   }
 
   regenerate();
