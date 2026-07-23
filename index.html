@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <title>PrinterIITB — Smart Cloud Printing</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   :root{
     --ink:#0a0a0a;
@@ -249,6 +250,7 @@
 
     <button class="primary" onclick="regenerate()">Update Poster</button>
     <button class="primary" onclick="window.print()">Print A4</button>
+    <button class="primary" id="downloadBtn" onclick="downloadPDF()">Download PDF</button>
   </div>
 
   <div class="page-wrap">
@@ -366,6 +368,31 @@
     document.getElementById('contactValue').textContent = contact;
 
     renderQR(url);
+  }
+
+  function downloadPDF(){
+    const el = document.querySelector('.poster');
+    const btn = document.getElementById('downloadBtn');
+    const code = (document.getElementById('locInput').value || 'H31').trim().toUpperCase();
+    const originalLabel = btn.textContent;
+    btn.textContent = 'Preparing…';
+    btn.disabled = true;
+
+    const opt = {
+      margin: 0,
+      filename: `printeriitb-poster-${code}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opt).from(el).save().then(() => {
+      btn.textContent = originalLabel;
+      btn.disabled = false;
+    }).catch(() => {
+      btn.textContent = originalLabel;
+      btn.disabled = false;
+    });
   }
 
   regenerate();
